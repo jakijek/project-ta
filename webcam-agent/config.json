@@ -1,0 +1,18 @@
+{
+    "camera_index": 0,
+    "frame_width": 1280,
+    "frame_height": 720,
+    "jpeg_quality": 85,
+
+    "device_id": "webcam01",
+    "device_token": "GANTI_DENGAN_TOKEN_DARI_php_artisan_device:provision",
+
+    "mqtt_host": "9b7d755e8d024ad08d0c39177e53c908.s1.eu.hivemq.cloud",
+    "mqtt_port": 8883,
+    "mqtt_user": "GANTI_USERNAME",
+    "mqtt_pass": "GANTI_PASSWORD",
+    "mqtt_tls": true,
+    "mqtt_insecure": true,
+
+    "laravel_url": "http://127.0.0.1:8000"
+}

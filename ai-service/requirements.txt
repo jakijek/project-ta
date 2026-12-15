@@ -1,0 +1,11 @@
+fastapi==0.143.0
+httpx==0.28.1
+paho-mqtt==2.1.0
+pillow==12.3.0
+pydantic-settings==2.15.0
+pytest==9.1.1
+python-multipart==0.0.32
+torch==2.14.1
+torchvision==0.29.1
+ultralytics==8.4.174
+uvicorn[standard]==0.54.0

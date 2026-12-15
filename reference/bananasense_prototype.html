@@ -1,0 +1,967 @@
+<!doctype html>
+<html lang="id">
+<head>
+<meta charset="utf-8"/>
+<meta name="viewport" content="width=device-width,initial-scale=1"/>
+<title>BananaSense — IoT Banana Ripeness Monitoring</title>
+<style>
+:root{
+  --bg:#f7f6f2;
+  --surface:#ffffff;
+  --surface-2:#faf9f6;
+  --text:#20231f;
+  --muted:#70756f;
+  --line:#e4e3dd;
+  --line-strong:#d6d4cd;
+  --yellow:#e5b93f;
+  --yellow-ink:#5d4b0e;
+  --yellow-soft:#fff8df;
+  --green:#2f6b45;
+  --green-soft:#eef7f0;
+  --amber:#a86612;
+  --amber-soft:#fff5e5;
+  --red:#b9483d;
+  --red-soft:#fff0ee;
+  --blue:#366ca8;
+  --blue-soft:#eef5fb;
+  --shadow:0 1px 2px rgba(25,27,23,.04),0 6px 20px rgba(25,27,23,.04);
+  --r:10px;
+  --r-sm:8px;
+  --sidebar:232px;
+  --topbar:64px;
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0;background:var(--bg);color:var(--text);font-family:Inter,ui-sans-serif,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;font-size:15px;line-height:1.5}
+button,input,select,textarea{font:inherit}
+button{cursor:pointer}
+a{color:inherit;text-decoration:none}
+svg{display:block}
+.hidden{display:none!important}
+.muted{color:var(--muted)}
+.small{font-size:13px}
+.tiny{font-size:12px}
+.mono{font-family:ui-monospace,SFMono-Regular,Menlo,monospace}
+.h1{font-size:30px;line-height:1.15;letter-spacing:-.025em;font-weight:680;margin:0}
+.h2{font-size:22px;line-height:1.25;letter-spacing:-.02em;font-weight:650;margin:0}
+.h3{font-size:16px;line-height:1.3;font-weight:640;margin:0}
+.kicker{font-size:12px;letter-spacing:.08em;text-transform:uppercase;font-weight:650;color:var(--muted)}
+.row{display:flex;align-items:center}
+.row.between{justify-content:space-between}
+.row.wrap{flex-wrap:wrap}
+.gap-6{gap:6px}.gap-8{gap:8px}.gap-10{gap:10px}.gap-12{gap:12px}.gap-16{gap:16px}.gap-20{gap:20px}.gap-24{gap:24px}
+.stack{display:flex;flex-direction:column}
+.stack-6{gap:6px}.stack-8{gap:8px}.stack-12{gap:12px}.stack-16{gap:16px}.stack-20{gap:20px}.stack-24{gap:24px}
+.grid{display:grid}
+.grid-2{grid-template-columns:repeat(2,minmax(0,1fr))}
+.grid-3{grid-template-columns:repeat(3,minmax(0,1fr))}
+.grid-4{grid-template-columns:repeat(4,minmax(0,1fr))}
+.card{background:var(--surface);border:1px solid var(--line);border-radius:var(--r);box-shadow:var(--shadow)}
+.card-flat{background:var(--surface);border:1px solid var(--line);border-radius:var(--r)}
+.section-pad{padding:20px}
+.divider{height:1px;background:var(--line);width:100%}
+.icon{width:18px;height:18px;stroke:currentColor;stroke-width:1.8;fill:none;stroke-linecap:round;stroke-linejoin:round}
+.icon-lg{width:22px;height:22px}
+.logo-mark{width:32px;height:32px;border-radius:9px;background:var(--yellow-soft);border:1px solid #efd97f;display:grid;place-items:center;color:#8a6a0c}
+.wordmark{font-size:17px;font-weight:720;letter-spacing:-.02em}
+.badge{display:inline-flex;align-items:center;gap:6px;min-height:26px;padding:3px 8px;border-radius:7px;font-size:12px;font-weight:620;border:1px solid var(--line);background:var(--surface)}
+.badge.green{color:var(--green);background:var(--green-soft);border-color:#cfe4d5}
+.badge.amber{color:var(--amber);background:var(--amber-soft);border-color:#efd4a7}
+.badge.red{color:var(--red);background:var(--red-soft);border-color:#edc8c3}
+.badge.blue{color:var(--blue);background:var(--blue-soft);border-color:#cbddef}
+.badge.gray{color:#666b66;background:#f5f5f2}
+.dot{width:7px;height:7px;border-radius:50%;background:currentColor}
+.btn{min-height:42px;padding:0 14px;border-radius:9px;border:1px solid transparent;display:inline-flex;align-items:center;justify-content:center;gap:8px;font-weight:640;font-size:14px;transition:.16s ease;background:var(--surface);color:var(--text)}
+.btn:hover{transform:translateY(-1px)}
+.btn:focus-visible,.nav-item:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid rgba(54,108,168,.22);outline-offset:2px}
+.btn-primary{background:var(--yellow);color:#31290f;border-color:#d3a72e}
+.btn-primary:hover{background:#dbaf36}
+.btn-secondary{border-color:var(--line-strong);background:var(--surface)}
+.btn-ghost{background:transparent;border-color:transparent;color:var(--muted)}
+.btn-danger{background:var(--red);color:white;border-color:var(--red)}
+.btn-danger-ghost{color:var(--red);border-color:#edc8c3;background:#fff}
+.btn-sm{min-height:36px;padding:0 11px}
+.input,.select{width:100%;min-height:42px;border:1px solid var(--line-strong);background:#fff;color:var(--text);border-radius:8px;padding:0 11px;outline:none}
+.input::placeholder{color:#a0a49f}
+.input.invalid{border-color:var(--red);background:#fffafa}
+.label{font-size:13px;font-weight:620;margin-bottom:6px;display:block}
+.help{font-size:12px;color:var(--muted);margin-top:5px}
+.error-text{font-size:12px;color:var(--red);margin-top:5px}
+.switch{width:42px;height:24px;border-radius:999px;border:1px solid var(--line-strong);background:#ecece7;position:relative;display:inline-block;vertical-align:middle}
+.switch input{display:none}.switch span{width:18px;height:18px;border-radius:50%;background:white;border:1px solid #d0d1cc;position:absolute;top:2px;left:2px;transition:.2s}
+.switch input:checked+span{left:20px;border-color:#275a3a}
+.switch:has(input:checked){background:#4c7b5c;border-color:#4c7b5c}
+
+/* Public */
+.public{min-height:100vh;background:var(--bg)}
+.public-nav{height:70px;display:flex;align-items:center;justify-content:space-between;max-width:1180px;margin:auto;padding:0 28px}
+.public-links{display:flex;gap:18px;align-items:center}
+.public-links a{font-size:14px;color:#555a55}
+.hero{max-width:1180px;margin:auto;padding:70px 28px 40px;display:grid;grid-template-columns:1.02fr .98fr;gap:54px;align-items:center}
+.hero-copy .h1{font-size:52px;max-width:700px}
+.hero-copy p{font-size:18px;color:#61665f;max-width:620px;margin:18px 0 26px}
+.hero-actions{display:flex;gap:10px;flex-wrap:wrap}
+.tech-note{margin-top:24px;color:#737873;font-size:13px}
+.hero-preview{padding:14px;background:#eeece6;border:1px solid #dedcd5;border-radius:14px}
+.preview-window{background:#fff;border:1px solid var(--line);border-radius:10px;overflow:hidden;box-shadow:0 14px 35px rgba(25,27,23,.08)}
+.preview-top{height:36px;border-bottom:1px solid var(--line);display:flex;align-items:center;gap:6px;padding:0 12px}
+.preview-dot{width:7px;height:7px;background:#d8d8d2;border-radius:50%}
+.preview-body{padding:14px;display:grid;grid-template-columns:1.08fr .92fr;gap:12px}
+.mini-metrics{display:grid;grid-template-columns:repeat(2,1fr);gap:8px}
+.mini-card{border:1px solid var(--line);border-radius:8px;padding:10px}
+.mini-card b{font-size:18px}
+.banana-scene{position:relative;min-height:180px;border-radius:8px;border:1px solid #d9d7cf;background:#e9e0c3;overflow:hidden}
+.banana-scene:before{content:"";position:absolute;inset:18% 13%;border-radius:48% 58% 48% 62%;border:17px solid #d6b33f;border-left-color:transparent;transform:rotate(18deg);box-shadow:inset 0 -5px 0 rgba(113,88,12,.12)}
+.banana-scene:after{content:"";position:absolute;width:12px;height:40px;background:#5b6134;border-radius:5px;top:30px;right:50px;transform:rotate(32deg)}
+.landing-section{max-width:1180px;margin:auto;padding:64px 28px}
+.section-head{max-width:650px;margin-bottom:28px}
+.section-head p{color:var(--muted);margin:8px 0 0}
+.process{display:grid;grid-template-columns:repeat(4,1fr);gap:14px}
+.process-step{position:relative;border-top:1px solid var(--line-strong);padding-top:18px}
+.step-num{width:30px;height:30px;border:1px solid #dec56c;background:var(--yellow-soft);display:grid;place-items:center;border-radius:8px;font-size:13px;font-weight:700;margin-bottom:12px}
+.param-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:12px}
+.param{padding:18px;border:1px solid var(--line);background:var(--surface);border-radius:10px}
+.param .icon{color:#78611d;margin-bottom:22px}
+.arch{display:flex;align-items:center;justify-content:center;flex-wrap:wrap;gap:10px;padding:24px;border:1px solid var(--line);border-radius:10px;background:var(--surface)}
+.arch-node{padding:10px 12px;border:1px solid var(--line-strong);border-radius:8px;background:#fff;font-weight:620;font-size:13px}
+.arch-arrow{color:#9b9f99}
+.footer{max-width:1180px;margin:auto;padding:28px;border-top:1px solid var(--line);display:flex;justify-content:space-between;gap:20px;color:var(--muted);font-size:13px}
+
+/* Auth */
+.auth-shell{min-height:100vh;display:grid;place-items:center;padding:24px;background:var(--bg)}
+.auth-wrap{width:min(100%,430px)}
+.auth-brand{display:flex;justify-content:center;margin-bottom:18px}
+.auth-card{padding:28px;background:var(--surface);border:1px solid var(--line);border-radius:12px;box-shadow:var(--shadow)}
+.auth-card .h2{text-align:center}
+.auth-sub{text-align:center;color:var(--muted);margin:8px 0 24px}
+.auth-footer{text-align:center;margin-top:18px;font-size:13px;color:var(--muted)}
+.alert{padding:11px 12px;border-radius:8px;border:1px solid var(--line);display:flex;gap:9px;align-items:flex-start;font-size:13px}
+.alert.red{background:var(--red-soft);border-color:#edc8c3;color:#8c3028}
+.alert.green{background:var(--green-soft);border-color:#cfe4d5;color:#2a5d3d}
+.alert.blue{background:var(--blue-soft);border-color:#cbddef;color:#2d5d91}
+
+/* App */
+.app-shell{min-height:100vh}
+.sidebar{position:fixed;inset:0 auto 0 0;width:var(--sidebar);background:#fbfbf8;border-right:1px solid var(--line);padding:16px 12px;display:flex;flex-direction:column;z-index:40}
+.sidebar-brand{display:flex;align-items:center;gap:10px;padding:4px 8px 16px}
+.nav-group{display:flex;flex-direction:column;gap:4px}
+.nav-item{min-height:42px;border-radius:8px;display:flex;align-items:center;gap:10px;padding:0 10px;color:#626762;font-size:14px;font-weight:560}
+.nav-item:hover{background:#f2f1ec;color:#2b2e2a}
+.nav-item.active{background:var(--yellow-soft);color:#5d4b0e;border:1px solid #f0df9b}
+.sidebar-spacer{flex:1}
+.user-block{border-top:1px solid var(--line);padding-top:12px}
+.user-row{display:flex;align-items:center;gap:10px;padding:8px}
+.avatar{width:34px;height:34px;border-radius:9px;background:#e8e4d8;border:1px solid #d8d3c5;display:grid;place-items:center;font-weight:720;font-size:13px}
+.app-main{margin-left:var(--sidebar);min-height:100vh}
+.topbar{height:var(--topbar);position:sticky;top:0;z-index:30;background:rgba(247,246,242,.92);backdrop-filter:blur(10px);border-bottom:1px solid var(--line);display:flex;align-items:center;justify-content:space-between;padding:0 28px}
+.topbar-left,.topbar-right{display:flex;align-items:center;gap:12px}
+.topbar-title{font-weight:680}
+.icon-btn{width:40px;height:40px;border-radius:8px;border:1px solid var(--line);background:var(--surface);display:grid;place-items:center;color:#565b55}
+.content{padding:26px 28px 84px;max-width:1520px;margin:auto}
+.page-head{display:flex;align-items:flex-start;justify-content:space-between;gap:18px;margin-bottom:22px}
+.page-sub{color:var(--muted);margin-top:7px}
+.device-strip{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.sensor-grid{grid-template-columns:repeat(4,minmax(0,1fr));gap:12px}
+.sensor-card{padding:16px}
+.sensor-top{display:flex;align-items:center;justify-content:space-between}
+.sensor-value{font-size:28px;font-weight:700;letter-spacing:-.03em;margin:14px 0 4px}
+.sensor-meta{font-size:12px;color:var(--muted)}
+.dashboard-grid{display:grid;grid-template-columns:minmax(0,1.55fr) minmax(320px,.85fr);gap:14px;margin-top:14px}
+.panel{padding:18px}
+.panel-head{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:16px}
+.segmented{display:inline-flex;border:1px solid var(--line);padding:3px;border-radius:8px;background:#f5f5f1}
+.seg{border:0;background:transparent;padding:5px 9px;border-radius:6px;font-size:12px;color:#6a6f69}
+.seg.active{background:#fff;color:#2d302d;box-shadow:0 1px 2px rgba(0,0,0,.05)}
+.chart-wrap{position:relative;height:300px}
+.chart-wrap svg{width:100%;height:100%}
+.chart-grid line{stroke:#e9e8e2;stroke-width:1}
+.chart-label{font-size:11px;fill:#8a8e88}
+.chart-path{fill:none;stroke-width:2.2;vector-effect:non-scaling-stroke}
+.chart-legend{display:flex;gap:12px;flex-wrap:wrap}
+.legend-item{display:flex;align-items:center;gap:6px;font-size:12px;color:var(--muted)}
+.legend-swatch{width:9px;height:9px;border-radius:2px;background:currentColor}
+.chart-tooltip{position:absolute;pointer-events:none;display:none;background:#262a26;color:white;padding:9px 10px;border-radius:8px;font-size:12px;box-shadow:0 8px 24px rgba(0,0,0,.14);min-width:150px;z-index:3}
+.condition{display:grid;grid-template-columns:1.08fr .92fr;gap:16px}
+.camera-frame{aspect-ratio:4/3;border:1px solid var(--line);border-radius:8px;overflow:hidden;background:#ede4c7;position:relative}
+.camera-frame .banana-scene{height:100%;min-height:0;border:0;border-radius:0}
+.camera-overlay{position:absolute;left:10px;bottom:10px;background:rgba(31,34,30,.8);color:white;font-size:11px;padding:5px 7px;border-radius:6px}
+.data-list{display:grid;gap:8px}
+.data-row{display:flex;justify-content:space-between;gap:12px;font-size:13px;padding-bottom:7px;border-bottom:1px dashed #ecebe6}
+.data-row:last-child{border-bottom:0}
+.condition-big{font-size:24px;font-weight:720}
+.action-methods{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.method{border:1px solid var(--line);border-radius:9px;padding:16px;background:#fff}
+.method-icon{width:36px;height:36px;border-radius:8px;background:#f4f3ee;display:grid;place-items:center;margin-bottom:12px}
+.dropzone{border:1px dashed #c9c9c1;border-radius:8px;min-height:120px;display:grid;place-items:center;text-align:center;padding:16px;background:#fbfbf8;margin-top:12px}
+.progress{height:7px;border-radius:999px;background:#ecece7;overflow:hidden}
+.progress>span{display:block;height:100%;background:var(--yellow);width:0%;transition:.3s}
+.timeline{display:grid;gap:0}
+.event{display:grid;grid-template-columns:54px 16px 1fr;gap:10px;padding:10px 0}
+.event-time{font-size:12px;color:var(--muted)}
+.event-track{position:relative}
+.event-track:before{content:"";position:absolute;left:7px;top:14px;bottom:-18px;width:1px;background:#deded8}
+.event:last-child .event-track:before{display:none}
+.event-dot{width:9px;height:9px;border:2px solid #fff;border-radius:50%;background:#8f948e;box-shadow:0 0 0 1px #cfd0ca;margin:4px}
+.event-title{font-size:13px;font-weight:650}.event-desc{font-size:12px;color:var(--muted);margin-top:3px}
+
+/* Table */
+.toolbar{display:flex;gap:10px;flex-wrap:wrap;margin-bottom:14px}
+.search{position:relative;min-width:220px;flex:1}
+.search .input{padding-left:36px}.search .icon{position:absolute;left:11px;top:12px;color:#8a8f89}
+.table-card{overflow:hidden}
+.table-scroll{overflow:auto}
+table{width:100%;border-collapse:collapse;min-width:980px}
+th{font-size:11px;text-transform:uppercase;letter-spacing:.05em;color:#7b807a;text-align:left;background:#fafaf7;padding:11px 12px;border-bottom:1px solid var(--line)}
+td{padding:11px 12px;border-bottom:1px solid #eeede8;font-size:13px;vertical-align:middle}
+tbody tr:hover{background:#fcfcf9}
+.thumb{width:62px;aspect-ratio:4/3;border-radius:7px;border:1px solid var(--line);background:#e7ddba;position:relative;overflow:hidden}
+.thumb:after{content:"";position:absolute;inset:24% 14%;border-radius:50%;border:7px solid #c9aa3a;border-left-color:transparent;transform:rotate(20deg)}
+.pagination{display:flex;align-items:center;justify-content:space-between;padding:12px;border-top:1px solid var(--line)}
+.mobile-records{display:none}
+.mobile-record{padding:14px;border-bottom:1px solid var(--line)}
+
+/* Detail / Settings */
+.detail-grid{display:grid;grid-template-columns:minmax(0,1.2fr) minmax(320px,.8fr);gap:14px}
+.tabbar{display:flex;gap:4px;border-bottom:1px solid var(--line);margin-bottom:18px;overflow:auto}
+.tab{border:0;background:transparent;padding:10px 12px;color:var(--muted);font-weight:580;font-size:13px;white-space:nowrap;border-bottom:2px solid transparent}
+.tab.active{color:#3b3f39;border-color:#b78e1f}
+.yolo-scene{position:relative;height:100%;background:#e8dfc0}
+.yolo-scene .bbox{position:absolute;border:2px solid #3b7b4c;border-radius:4px}
+.bbox b{position:absolute;left:-2px;top:-22px;background:#3b7b4c;color:#fff;font-size:10px;padding:2px 5px;border-radius:3px 3px 3px 0;font-weight:600}
+.kv-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
+.kv{padding:12px;border:1px solid var(--line);border-radius:8px;background:#fafaf7}
+.kv label{display:block;color:var(--muted);font-size:11px;margin-bottom:4px}
+.kv strong{font-size:14px}
+.settings-layout{display:grid;grid-template-columns:220px minmax(0,1fr);gap:18px}
+.settings-tabs{display:flex;flex-direction:column;gap:4px}
+.settings-tab{border:0;background:transparent;text-align:left;min-height:40px;padding:0 10px;border-radius:8px;color:#646964}
+.settings-tab.active{background:var(--yellow-soft);color:var(--yellow-ink);border:1px solid #efdf9b}
+.form-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
+.form-section{padding:18px}
+.threshold-diagram{display:grid;grid-template-columns:1fr 1fr 1fr;gap:6px;margin-top:12px}
+.threshold-zone{height:34px;border-radius:6px;display:flex;align-items:center;justify-content:center;font-size:11px;font-weight:650;border:1px solid var(--line)}
+.threshold-zone.normal{background:var(--green-soft);color:var(--green)}
+.threshold-zone.warning{background:var(--amber-soft);color:var(--amber)}
+.threshold-zone.trigger{background:var(--red-soft);color:var(--red)}
+.system-health{display:grid;grid-template-columns:repeat(4,1fr);gap:10px}
+.health{padding:12px;border:1px solid var(--line);border-radius:8px}
+.health .label-sm{font-size:12px;color:var(--muted);margin-bottom:6px}
+.preview-camera{aspect-ratio:4/3;max-width:520px;border-radius:9px;border:1px solid var(--line);overflow:hidden}
+.danger-zone{border:1px solid #efc9c5;border-radius:9px;background:#fffafa;padding:16px}
+.notification-panel{position:absolute;right:28px;top:58px;width:min(380px,calc(100vw - 24px));background:#fff;border:1px solid var(--line);border-radius:10px;box-shadow:0 16px 40px rgba(0,0,0,.12);z-index:60;overflow:hidden}
+.notification-head{padding:13px 14px;border-bottom:1px solid var(--line);display:flex;justify-content:space-between}
+.notice{display:flex;gap:10px;padding:12px 14px;border-bottom:1px solid #efeee9}
+.notice.unread{background:#fffdf5}.notice:last-child{border-bottom:0}
+.notice-icon{width:30px;height:30px;border-radius:8px;background:#f1f1ec;display:grid;place-items:center;flex:0 0 auto}
+
+/* modal */
+.modal-backdrop{position:fixed;inset:0;background:rgba(26,28,25,.38);display:none;align-items:center;justify-content:center;padding:18px;z-index:100}
+.modal-backdrop.show{display:flex}
+.modal{width:min(100%,480px);background:#fff;border:1px solid var(--line);border-radius:12px;box-shadow:0 24px 80px rgba(0,0,0,.18)}
+.modal-head{padding:18px 18px 0}
+.modal-body{padding:14px 18px 18px;color:#60655f}
+.modal-actions{display:flex;justify-content:flex-end;gap:8px;padding:14px 18px;border-top:1px solid var(--line)}
+
+/* empty / skeleton */
+.empty{padding:38px 20px;text-align:center;border:1px dashed var(--line-strong);border-radius:9px;background:#fbfbf8}
+.empty-icon{width:42px;height:42px;margin:0 auto 12px;border-radius:10px;background:#f0efe9;display:grid;place-items:center;color:#777d76}
+.skeleton{background:linear-gradient(90deg,#efeee9,#f8f7f3,#efeee9);background-size:200% 100%;animation:shimmer 1.3s infinite;border-radius:6px}
+@keyframes shimmer{to{background-position:-200% 0}}
+.mobile-bottom{display:none}
+.mobile-menu{display:none}
+.mobile-only{display:none}
+.camera-svg,.device-svg{display:block;width:100%;height:auto}.thumb svg{width:100%;height:100%;display:block}.thumb{padding:0;overflow:hidden}.camera-frame svg{width:100%;height:100%;display:block;object-fit:cover}.preview-window svg{display:block;width:100%;height:auto}
+
+/* responsive */
+@media(max-width:1100px){
+  .hero{grid-template-columns:1fr;gap:34px}.hero-copy .h1{font-size:44px}
+  .sensor-grid{grid-template-columns:repeat(2,1fr)}
+  .dashboard-grid,.detail-grid{grid-template-columns:1fr}
+  .process,.param-grid{grid-template-columns:repeat(2,1fr)}
+}
+@media(max-width:900px){
+  .sidebar{transform:translateX(-100%);transition:.2s}
+  .sidebar.open{transform:translateX(0);box-shadow:16px 0 50px rgba(0,0,0,.08)}
+  .app-main{margin-left:0}
+  .mobile-menu{display:grid}
+  .topbar{padding:0 18px}
+  .content{padding:22px 18px 86px}
+  .settings-layout{grid-template-columns:1fr}
+  .settings-tabs{flex-direction:row;overflow:auto;border-bottom:1px solid var(--line);padding-bottom:8px}
+  .settings-tab{white-space:nowrap}
+}
+@media(max-width:700px){
+  body{font-size:14px}
+  .public-nav{padding:0 18px}.public-links a:not(.btn){display:none}
+  .hero{padding:42px 18px 28px}.hero-copy .h1{font-size:38px}.hero-copy p{font-size:16px}
+  .landing-section{padding:44px 18px}.process,.param-grid{grid-template-columns:1fr}
+  .preview-body{grid-template-columns:1fr}.banana-scene{min-height:150px}
+  .footer{padding:24px 18px;flex-direction:column}
+  .page-head{flex-direction:column}
+  .device-strip{width:100%}.device-strip .select{flex:1}
+  .sensor-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .sensor-card{padding:13px}.sensor-value{font-size:24px}
+  .action-methods,.condition,.form-grid,.kv-grid,.system-health{grid-template-columns:1fr}
+  .chart-wrap{height:240px}
+  .table-scroll{display:none}.mobile-records{display:block}
+  .topbar-title{display:none}.topbar-right .small{display:none}
+  .notification-panel{right:12px}
+  .mobile-bottom{position:fixed;left:0;right:0;bottom:0;height:64px;background:rgba(255,255,253,.96);backdrop-filter:blur(10px);border-top:1px solid var(--line);display:grid;grid-template-columns:repeat(4,1fr);z-index:45}
+  .mobile-bottom button{border:0;background:transparent;display:flex;flex-direction:column;gap:3px;align-items:center;justify-content:center;color:#737873;font-size:10px}
+  .mobile-bottom button.active{color:#735b15}
+  .mobile-only{display:block}
+}
+@media(max-width:420px){
+  .sensor-grid{gap:8px}.sensor-card{padding:12px}.sensor-value{font-size:22px}
+  .content{padding-left:12px;padding-right:12px}
+  .topbar{padding:0 12px}
+  .auth-card{padding:22px 18px}
+  .hero-copy .h1{font-size:34px}
+}
+</style>
+</head>
+<body>
+<div id="app"></div>
+
+<div class="modal-backdrop" id="modalBackdrop" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
+  <div class="modal">
+    <div class="modal-head"><h3 class="h3" id="modalTitle">Konfirmasi</h3></div>
+    <div class="modal-body" id="modalBody">Apakah Anda yakin?</div>
+    <div class="modal-actions" id="modalActions">
+      <button class="btn btn-secondary" onclick="closeModal()">Batal</button>
+      <button class="btn btn-primary" onclick="closeModal()">Lanjutkan</button>
+    </div>
+  </div>
+</div>
+
+<script>
+const $ = (s,root=document)=>root.querySelector(s);
+const $$ = (s,root=document)=>[...root.querySelectorAll(s)];
+const iconPaths={
+ dashboard:'<rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/>',
+ thermometer:'<path d="M14 14.8V5a4 4 0 0 0-8 0v9.8a6 6 0 1 0 8 0Z"/><path d="M10 12v6"/>',
+ droplets:'<path d="M12 3s5 5.4 5 10a5 5 0 0 1-10 0c0-4.6 5-10 5-10Z"/><path d="M9.5 14.5c.6.8 1.4 1.2 2.5 1.2"/>',
+ wind:'<path d="M3 8h10c2.8 0 2.8-4 0-4-1.2 0-2 .5-2.5 1.3"/><path d="M3 12h15c3 0 3 4 0 4-1.2 0-2-.5-2.5-1.3"/><path d="M3 16h7"/>',
+ wifi:'<path d="M5 12.6a11 11 0 0 1 14 0"/><path d="M8.4 16a6 6 0 0 1 7.2 0"/><path d="M12 20h.01"/><path d="M2 9a16 16 0 0 1 20 0"/>',
+ camera:'<path d="M5 7h2l1-2h8l1 2h2a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V9a2 2 0 0 1 2-2Z"/><circle cx="12" cy="13" r="4"/>',
+ scan:'<path d="M3 7V5a2 2 0 0 1 2-2h2M17 3h2a2 2 0 0 1 2 2v2M21 17v2a2 2 0 0 1-2 2h-2M7 21H5a2 2 0 0 1-2-2v-2M7 12h10"/>',
+ activity:'<path d="M3 12h4l2-6 4 12 2-6h6"/>',
+ settings:'<circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.6 1.6 0 0 0 .3 1.8l.1.1-2.9 2.9-.1-.1a1.6 1.6 0 0 0-1.8-.3 1.6 1.6 0 0 0-1 1.5V21H10v-.1a1.6 1.6 0 0 0-1-1.5 1.6 1.6 0 0 0-1.8.3l-.1.1-2.9-2.9.1-.1A1.6 1.6 0 0 0 4.6 15 1.6 1.6 0 0 0 3.1 14H3v-4h.1A1.6 1.6 0 0 0 4.6 9a1.6 1.6 0 0 0-.3-1.8l-.1-.1 2.9-2.9.1.1A1.6 1.6 0 0 0 9 4.6a1.6 1.6 0 0 0 1-1.5V3h4v.1a1.6 1.6 0 0 0 1 1.5 1.6 1.6 0 0 0 1.8-.3l.1-.1 2.9 2.9-.1.1a1.6 1.6 0 0 0-.3 1.8 1.6 1.6 0 0 0 1.5 1h.1v4h-.1a1.6 1.6 0 0 0-1.5 1Z"/>',
+ info:'<circle cx="12" cy="12" r="9"/><path d="M12 10v6M12 7h.01"/>',
+ user:'<circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/>',
+ logout:'<path d="M10 17l5-5-5-5M15 12H3"/><path d="M14 3h5a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2h-5"/>',
+ bell:'<path d="M18 8a6 6 0 1 0-12 0c0 7-3 7-3 9h18c0-2-3-2-3-9"/><path d="M10 21h4"/>',
+ menu:'<path d="M4 7h16M4 12h16M4 17h16"/>',
+ upload:'<path d="M12 16V4M7 9l5-5 5 5"/><path d="M5 20h14"/>',
+ history:'<path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 3v5h5M12 7v5l3 2"/>',
+ cpu:'<rect x="7" y="7" width="10" height="10" rx="2"/><path d="M9 1v3M15 1v3M9 20v3M15 20v3M20 9h3M20 14h3M1 9h3M1 14h3"/>',
+ database:'<ellipse cx="12" cy="5" rx="8" ry="3"/><path d="M4 5v6c0 1.7 3.6 3 8 3s8-1.3 8-3V5"/><path d="M4 11v6c0 1.7 3.6 3 8 3s8-1.3 8-3v-6"/>',
+ chevron:'<path d="m9 18 6-6-6-6"/>',
+ search:'<circle cx="11" cy="11" r="7"/><path d="m20 20-4-4"/>',
+ trash:'<path d="M4 7h16M10 11v6M14 11v6M9 7l1-3h4l1 3M6 7l1 14h10l1-14"/>',
+ download:'<path d="M12 3v12M7 10l5 5 5-5"/><path d="M5 21h14"/>',
+ refresh:'<path d="M20 7h-6V1"/><path d="M20 7a8 8 0 1 0 1 5"/>',
+ check:'<path d="m5 12 4 4L19 6"/>',
+ x:'<path d="m6 6 12 12M18 6 6 18"/>',
+ alert:'<path d="M12 3 2 21h20L12 3Z"/><path d="M12 9v5M12 17h.01"/>'
+};
+function ic(name,cls='icon'){return `<svg class="${cls}" viewBox="0 0 24 24" aria-hidden="true">${iconPaths[name]||iconPaths.info}</svg>`}
+function logo(){return `<span class="logo-mark">${ic('scan')}</span><span class="wordmark">BananaSense</span>`}
+function badge(text,type='gray',dot=true){return `<span class="badge ${type}">${dot?'<span class="dot"></span>':''}${text}</span>`}
+
+
+function bananaArt(mode='photo', cls=''){ 
+  const border = mode==='thumb' ? 'rx="8"' : 'rx="10"';
+  const label = mode==='yolo'
+    ? `<rect x="18" y="18" width="120" height="26" rx="6" fill="rgba(25,35,25,.82)"/><text x="30" y="35" fill="#fff" font-size="12" font-family="Inter, sans-serif">Deteksi YOLO · 4 objek</text>`
+    : mode==='photo'
+      ? `<rect x="18" y="18" width="150" height="26" rx="6" fill="rgba(25,35,25,.82)"/><text x="30" y="35" fill="#fff" font-size="12" font-family="Inter, sans-serif">Kondisi visual terbaru</text>`
+      : '';
+  const boxes = mode==='yolo' ? `
+    <g fill="none" stroke="#2f6b45" stroke-width="2">
+      <rect x="95" y="92" width="104" height="160" rx="6"/>
+      <rect x="210" y="86" width="94" height="150" rx="6"/>
+      <rect x="265" y="196" width="74" height="94" rx="6"/>
+      <rect x="58" y="165" width="76" height="110" rx="6"/>
+    </g>
+    <g font-family="Inter, sans-serif" font-size="10" font-weight="600">
+      <g><rect x="95" y="72" width="92" height="18" rx="4" fill="#2f6b45"/><text x="102" y="84" fill="#fff">Overripe 94.2%</text></g>
+      <g><rect x="210" y="66" width="88" height="18" rx="4" fill="#2f6b45"/><text x="217" y="78" fill="#fff">Overripe 92.8%</text></g>
+      <g><rect x="265" y="176" width="72" height="18" rx="4" fill="#2f6b45"/><text x="272" y="188" fill="#fff">Ripe 87.1%</text></g>
+      <g><rect x="58" y="145" width="80" height="18" rx="4" fill="#2f6b45"/><text x="65" y="157" fill="#fff">Overripe 91.7%</text></g>
+    </g>` : '';
+  const clip = mode==='thumb' ? 'clip-path="inset(0 round 8px)"' : '';
+  return `<svg class="${cls}" viewBox="0 0 420 315" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Visual buah pisang">
+    <defs>
+      <linearGradient id="bgGrad" x1="0" x2="0" y1="0" y2="1">
+        <stop offset="0%" stop-color="#f2ecda"/>
+        <stop offset="100%" stop-color="#e6dcc0"/>
+      </linearGradient>
+      <linearGradient id="tableGrad" x1="0" x2="1" y1="0" y2="0">
+        <stop offset="0%" stop-color="#b98f63"/>
+        <stop offset="100%" stop-color="#9c734f"/>
+      </linearGradient>
+      <linearGradient id="bananaSkin" x1="0" x2="1" y1="0" y2="1">
+        <stop offset="0%" stop-color="#f2d35c"/>
+        <stop offset="55%" stop-color="#e5b93f"/>
+        <stop offset="100%" stop-color="#d1a228"/>
+      </linearGradient>
+      <linearGradient id="bananaShadow" x1="0" x2="0" y1="0" y2="1">
+        <stop offset="0%" stop-color="#7b5a13" stop-opacity="0.10"/>
+        <stop offset="100%" stop-color="#7b5a13" stop-opacity="0.0"/>
+      </linearGradient>
+      <filter id="softShadow" x="-20%" y="-20%" width="140%" height="140%">
+        <feDropShadow dx="0" dy="8" stdDeviation="8" flood-color="#7b6b36" flood-opacity="0.15"/>
+      </filter>
+      <filter id="grain" x="0" y="0" width="100%" height="100%">
+        <feTurbulence type="fractalNoise" baseFrequency="0.9" numOctaves="2" stitchTiles="stitch"/>
+        <feColorMatrix type="saturate" values="0"/>
+        <feComponentTransfer>
+          <feFuncA type="table" tableValues="0 0.025"/>
+        </feComponentTransfer>
+      </filter>
+    </defs>
+    <rect width="420" height="315" ${border} fill="url(#bgGrad)"/>
+    <rect y="232" width="420" height="83" fill="url(#tableGrad)" opacity="0.95"/>
+    <ellipse cx="208" cy="237" rx="145" ry="30" fill="#8d6949" opacity="0.17"/>
+    <g filter="url(#softShadow)" ${clip}>
+      <path d="M88 208c11-32 46-59 84-62 48-4 101 23 139 63-13 13-39 29-78 37-64 13-126-1-145-38Z" fill="#6c8b4a" opacity="0.12"/>
+      <g transform="translate(35,26) rotate(10 180 130)">
+        <g transform="translate(65,18)">
+          <path d="M77 30c16 10 26 27 30 51 5 33-6 69-29 98-17 21-37 34-58 40-10 3-17 2-21-1 7-9 16-19 22-32 10-21 12-42 9-66-4-30 3-52 18-69 8-9 17-17 29-21Z" fill="url(#bananaSkin)" stroke="#b38920" stroke-width="2"/>
+          <path d="M71 36c10 6 18 20 21 40 4 27-4 57-21 81-11 17-24 28-39 33" fill="none" stroke="#f5e08c" stroke-width="3" opacity="0.5"/>
+          <path d="M33 148c16-6 28-16 39-33 17-24 25-54 21-81" fill="none" stroke="url(#bananaShadow)" stroke-width="10" opacity="0.4"/>
+          <rect x="73" y="24" width="12" height="10" rx="3" fill="#556233"/>
+          <rect x="20" y="177" width="11" height="9" rx="3" fill="#6a4b23"/>
+        </g>
+        <g transform="translate(123,44) rotate(-15 80 90)">
+          <path d="M77 30c16 10 26 27 30 51 5 33-6 69-29 98-17 21-37 34-58 40-10 3-17 2-21-1 7-9 16-19 22-32 10-21 12-42 9-66-4-30 3-52 18-69 8-9 17-17 29-21Z" fill="url(#bananaSkin)" stroke="#b38920" stroke-width="2"/>
+          <path d="M71 36c10 6 18 20 21 40 4 27-4 57-21 81-11 17-24 28-39 33" fill="none" stroke="#f5e08c" stroke-width="3" opacity="0.5"/>
+          <rect x="73" y="24" width="12" height="10" rx="3" fill="#556233"/>
+          <rect x="20" y="177" width="11" height="9" rx="3" fill="#6a4b23"/>
+        </g>
+        <g transform="translate(180,25) rotate(11 80 90)">
+          <path d="M77 30c16 10 26 27 30 51 5 33-6 69-29 98-17 21-37 34-58 40-10 3-17 2-21-1 7-9 16-19 22-32 10-21 12-42 9-66-4-30 3-52 18-69 8-9 17-17 29-21Z" fill="url(#bananaSkin)" stroke="#b38920" stroke-width="2"/>
+          <path d="M71 36c10 6 18 20 21 40 4 27-4 57-21 81-11 17-24 28-39 33" fill="none" stroke="#f5e08c" stroke-width="3" opacity="0.5"/>
+          <rect x="73" y="24" width="12" height="10" rx="3" fill="#556233"/>
+          <rect x="20" y="177" width="11" height="9" rx="3" fill="#6a4b23"/>
+        </g>
+      </g>
+      <g opacity="0.45"><rect width="420" height="315" fill="#fff" filter="url(#grain)"/></g>
+    </g>
+    ${label}
+    ${boxes}
+  </svg>`;
+}
+function deviceArt(cls=''){
+  return `<svg class="${cls}" viewBox="0 0 320 200" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Ilustrasi ESP32-CAM">
+    <defs>
+      <linearGradient id="devBg" x1="0" x2="1" y1="0" y2="1"><stop offset="0%" stop-color="#f6f6f2"/><stop offset="100%" stop-color="#ebe9e0"/></linearGradient>
+    </defs>
+    <rect width="320" height="200" rx="14" fill="url(#devBg)"/>
+    <rect x="56" y="40" width="208" height="120" rx="18" fill="#2f3431"/>
+    <rect x="74" y="56" width="172" height="88" rx="12" fill="#474e4a"/>
+    <rect x="141" y="72" width="58" height="40" rx="8" fill="#d8d0b5" stroke="#8f8b7b"/>
+    <circle cx="170" cy="92" r="12" fill="#1f2320"/>
+    <rect x="100" y="124" width="34" height="10" rx="5" fill="#8ea37b"/>
+    <rect x="186" y="124" width="42" height="10" rx="5" fill="#e5b93f"/>
+    <g stroke="#6a716d" stroke-width="4">
+      <line x1="84" y1="34" x2="84" y2="20"/><line x1="108" y1="34" x2="108" y2="20"/><line x1="132" y1="34" x2="132" y2="20"/><line x1="156" y1="34" x2="156" y2="20"/>
+      <line x1="180" y1="34" x2="180" y2="20"/><line x1="204" y1="34" x2="204" y2="20"/><line x1="228" y1="34" x2="228" y2="20"/>
+      <line x1="84" y1="166" x2="84" y2="180"/><line x1="108" y1="166" x2="108" y2="180"/><line x1="132" y1="166" x2="132" y2="180"/><line x1="156" y1="166" x2="156" y2="180"/>
+      <line x1="180" y1="166" x2="180" y2="180"/><line x1="204" y1="166" x2="204" y2="180"/><line x1="228" y1="166" x2="228" y2="180"/>
+    </g>
+    <text x="160" y="183" text-anchor="middle" font-size="12" font-family="Inter, sans-serif" fill="#61665f">ESP32-CAM monitoring node</text>
+  </svg>`;
+}
+
+const nav=[
+  ['dashboard','Dashboard','dashboard'],
+  ['history','Riwayat Deteksi','history'],
+  ['devices','Perangkat','cpu'],
+  ['settings','Pengaturan','settings'],
+  ['about','Tentang','info'],
+];
+
+let state={route:'landing',deviceTab:'general',detailTab:'original',notif:false,upload:null,captureStep:0};
+const routes=['landing','login','register','forgot','reset','verify','dashboard','history','detail','devices','device','settings','profile','about'];
+
+function routeTo(r){
+  state.route=r;
+  location.hash=r;
+  render();
+  window.scrollTo(0,0);
+}
+function link(r,label,cls=''){return `<a href="#${r}" class="${cls}" onclick="event.preventDefault();routeTo('${r}')">${label}</a>`}
+
+function publicPage(){
+return `<div class="public">
+  <nav class="public-nav">
+    <div class="row gap-10">${logo()}</div>
+    <div class="public-links">
+      ${link('about','Tentang')}
+      ${link('login','Masuk')}
+      ${link('register','Daftar','btn btn-primary btn-sm')}
+    </div>
+  </nav>
+  <main>
+    <section class="hero">
+      <div class="hero-copy">
+        <div class="kicker">Monitoring Kematangan Pisang Berbasis IoT</div>
+        <h1 class="h1" style="margin-top:10px">Pantau kondisi pisang secara real-time.</h1>
+        <p>Monitoring suhu, kelembapan, gas, dan kondisi visual buah dalam satu sistem yang terintegrasi.</p>
+        <div class="hero-actions">
+          <button class="btn btn-primary" onclick="routeTo('login')">Masuk ke Dashboard ${ic('chevron')}</button>
+          <button class="btn btn-secondary" onclick="document.querySelector('#cara').scrollIntoView()">Pelajari Sistem</button>
+        </div>
+        <div class="tech-note">ESP32-CAM · MQTT · YOLO · Laravel</div>
+      </div>
+      <div class="hero-preview" aria-label="Preview dashboard BananaSense">
+        <div class="preview-window">
+          <div class="preview-top"><span class="preview-dot"></span><span class="preview-dot"></span><span class="preview-dot"></span><span class="tiny muted" style="margin-left:6px">Dashboard · ESP32-CAM 01</span></div>
+          <div class="preview-body">
+            <div class="stack stack-8">
+              <div class="row between"><b>Monitoring Sensor</b>${badge('Online','green')}</div>
+              <div class="mini-metrics">
+                <div class="mini-card"><span class="tiny muted">SUHU</span><br><b>27.8°C</b><div class="tiny muted">Normal</div></div>
+                <div class="mini-card"><span class="tiny muted">KELEMBAPAN</span><br><b>72.4%</b><div class="tiny muted">Stabil</div></div>
+                <div class="mini-card"><span class="tiny muted">GAS / VOC</span><br><b>384</b><div class="tiny muted">Threshold 550</div></div>
+                <div class="mini-card"><span class="tiny muted">PERANGKAT</span><br><b>Online</b><div class="tiny muted">RSSI -61 dBm</div></div>
+              </div>
+              <svg viewBox="0 0 360 100" style="width:100%;height:110px;border:1px solid var(--line);border-radius:8px;background:#fff">
+                <path d="M0 75H360M0 50H360M0 25H360" stroke="#ecebe6"/>
+                <path d="M5 62 C45 35,70 55,110 42 S180 35,220 50 S290 68,355 38" fill="none" stroke="#a67b15" stroke-width="2"/>
+                <path d="M5 47 C45 55,80 40,115 52 S180 60,235 46 S305 37,355 45" fill="none" stroke="#50745b" stroke-width="2"/>
+              </svg>
+            </div>
+            <div class="stack stack-8">
+              ${bananaArt('photo')}
+              <div class="mini-card"><div class="row between"><span class="tiny muted">Kondisi</span><b>Matang</b></div><div class="row between"><span class="tiny muted">Terdeteksi</span><b>4 buah</b></div></div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+    <section class="landing-section" id="cara">
+      <div class="section-head"><div class="kicker">Alur Sistem</div><h2 class="h2" style="margin-top:7px">Bagaimana Sistem Bekerja</h2><p>Workflow dibuat sederhana: sensor membaca kondisi, backend menyimpan data, lalu inference berjalan saat diperlukan.</p></div>
+      <div class="process">
+        ${[
+          ['01','Sensor membaca kondisi lingkungan'],
+          ['02','ESP32-CAM mengirim telemetry melalui MQTT'],
+          ['03','Kamera menangkap gambar saat diminta atau threshold tercapai'],
+          ['04','YOLO menganalisis tingkat kematangan buah']
+        ].map(x=>`<div class="process-step"><div class="step-num">${x[0]}</div><div class="h3">${x[1]}</div></div>`).join('')}
+      </div>
+    </section>
+    <section class="landing-section">
+      <div class="section-head"><div class="kicker">Parameter</div><h2 class="h2" style="margin-top:7px">Parameter yang Dipantau</h2><p>Empat sinyal utama untuk membantu melihat kondisi penyimpanan dan perubahan visual buah.</p></div>
+      <div class="param-grid">
+        ${[['thermometer','Suhu','Kondisi temperatur ruang penyimpanan.'],['droplets','Kelembapan','Persentase kelembapan lingkungan.'],['wind','Gas / VOC','Perubahan gas yang dapat memicu pemeriksaan visual.'],['camera','Kondisi Visual','Foto buah dianalisis saat capture berlangsung.']].map(x=>`<div class="param">${ic(x[0],'icon icon-lg')}<h3 class="h3">${x[1]}</h3><p class="small muted">${x[2]}</p></div>`).join('')}
+      </div>
+    </section>
+    <section class="landing-section" style="padding-top:10px">
+      <div class="section-head"><div class="kicker">Arsitektur Ringkas</div><h2 class="h2" style="margin-top:7px">Dari perangkat ke histori data</h2></div>
+      <div class="arch">
+        ${['ESP32-CAM','HiveMQ / HTTP','Laravel','Python YOLO','PostgreSQL'].map((x,i)=>`${i?'<span class="arch-arrow">→</span>':''}<span class="arch-node">${x}</span>`).join('')}
+      </div>
+    </section>
+    <section class="landing-section" style="padding-top:8px">
+      <div class="section-head"><div class="kicker">Visual Sistem</div><h2 class="h2" style="margin-top:7px">Representasi perangkat dan hasil visual</h2><p>Ilustrasi dibuat custom dan ringan untuk membantu memahami sistem tanpa terasa seperti template generik.</p></div>
+      <div class="grid grid-2" style="gap:14px">
+        <div class="card section-pad"><div class="row between" style="margin-bottom:14px"><h3 class="h3">Node Perangkat</h3><span class="tiny muted">ESP32-CAM + sensor</span></div>${deviceArt('device-svg')}</div>
+        <div class="card section-pad"><div class="row between" style="margin-bottom:14px"><h3 class="h3">Contoh Hasil Kamera</h3><span class="tiny muted">Siap untuk inferensi</span></div><div style="border:1px solid var(--line);border-radius:10px;overflow:hidden">${bananaArt('photo')}</div></div>
+      </div>
+    </section>
+  </main>
+  <footer class="footer"><div class="row gap-10">${logo()}</div><div>Monitoring IoT + computer vision untuk kondisi buah pisang.</div><div>© 2026 BananaSense</div></footer>
+</div>`;
+}
+
+function authPage(kind){
+ const cfg={
+  login:['Selamat datang kembali','Masuk untuk membuka dashboard monitoring.'],
+  register:['Buat akun','Daftar untuk mulai menggunakan BananaSense.'],
+  forgot:['Lupa password?','Masukkan email akun Anda. Kami akan mengirimkan tautan untuk mengatur ulang password.'],
+  reset:['Atur ulang password','Buat password baru untuk akun BananaSense Anda.'],
+  verify:['Verifikasi email Anda','Periksa email Anda untuk melanjutkan proses verifikasi.']
+ }[kind];
+ let body='';
+ if(kind==='login') body=`
+  <div class="alert red hidden" id="loginError">${ic('alert')}<div><b>Kredensial tidak sesuai.</b><br>Periksa kembali email dan password Anda.</div></div>
+  <div><label class="label">Email</label><input class="input" id="loginEmail" value="harun@example.com" type="email"></div>
+  <div><label class="label">Password</label><input class="input" type="password" value="12345678"></div>
+  <div class="row between small"><label class="row gap-8"><input type="checkbox"> Ingat saya</label><button class="btn btn-ghost btn-sm" onclick="routeTo('forgot')">Lupa password?</button></div>
+  <button class="btn btn-primary" style="width:100%" onclick="routeTo('dashboard')">Masuk</button>
+  <div class="auth-footer">Belum memiliki akun? <a href="#register" onclick="event.preventDefault();routeTo('register')" style="font-weight:650">Daftar</a></div>`;
+ if(kind==='register') body=`
+  <div><label class="label">Nama</label><input class="input" value="Harun Al Razi"></div>
+  <div><label class="label">Email</label><input class="input" type="email" value="harun@example.com"></div>
+  <div><label class="label">Password</label><input class="input" type="password" value="12345678"><div class="help">Minimal 8 karakter.</div></div>
+  <div><label class="label">Konfirmasi Password</label><input class="input" type="password" value="12345678"></div>
+  <button class="btn btn-primary" style="width:100%" onclick="routeTo('dashboard')">Daftar</button>
+  <div class="auth-footer">Sudah memiliki akun? <a href="#login" onclick="event.preventDefault();routeTo('login')" style="font-weight:650">Masuk</a></div>`;
+ if(kind==='forgot') body=`
+  <div><label class="label">Email</label><input class="input" type="email" value="harun@example.com"></div>
+  <button class="btn btn-primary" style="width:100%" onclick="showAuthNotice('Tautan reset telah dikirim ke email Anda.')">Kirim Tautan Reset</button>
+  <div class="auth-footer"><a href="#login" onclick="event.preventDefault();routeTo('login')" style="font-weight:650">Kembali ke halaman masuk</a></div>`;
+ if(kind==='reset') body=`
+  <div><label class="label">Email</label><input class="input" type="email" value="harun@example.com"></div>
+  <div><label class="label">Password Baru</label><input class="input" type="password"></div>
+  <div><label class="label">Konfirmasi Password Baru</label><input class="input" type="password"></div>
+  <button class="btn btn-primary" style="width:100%" onclick="showAuthNotice('Password berhasil diperbarui.')">Atur Ulang Password</button>`;
+ if(kind==='verify') body=`
+  <div class="alert blue">${ic('info')}<div>Kami telah mengirimkan email verifikasi. Buka tautan pada email tersebut untuk mengaktifkan akun.</div></div>
+  <button class="btn btn-primary" style="width:100%" onclick="showAuthNotice('Email verifikasi dikirim ulang.')">Kirim Ulang Email Verifikasi</button>
+  <button class="btn btn-secondary" style="width:100%" onclick="routeTo('login')">Keluar</button>`;
+ return `<div class="auth-shell"><div class="auth-wrap">
+  <div class="auth-brand row gap-10">${logo()}</div>
+  <div class="auth-card">
+    <h1 class="h2">${cfg[0]}</h1><p class="auth-sub">${cfg[1]}</p>
+    <div id="authNotice" class="alert green hidden" style="margin-bottom:14px"></div>
+    <div class="stack stack-14">${body}</div>
+  </div></div></div>`;
+}
+
+function showAuthNotice(msg){const n=$('#authNotice'); if(n){n.innerHTML=ic('check')+'<div>'+msg+'</div>';n.classList.remove('hidden')}}
+
+function appShell(content,title){
+ const active=state.route==='detail'?'history':state.route==='device'?'devices':state.route;
+ return `<div class="app-shell">
+   <aside class="sidebar" id="sidebar">
+     <div class="sidebar-brand">${logo()}</div>
+     <nav class="nav-group">${nav.map(n=>`<a class="nav-item ${active===n[0]?'active':''}" href="#${n[0]}" onclick="event.preventDefault();routeTo('${n[0]}')">${ic(n[2])}<span>${n[1]}</span></a>`).join('')}</nav>
+     <div class="sidebar-spacer"></div>
+     <div class="user-block">
+      <button class="nav-item" style="width:100%;border:0;background:transparent" onclick="routeTo('profile')"><span class="avatar">HA</span><span style="text-align:left"><b style="display:block;color:var(--text);font-size:13px">Harun Al Razi</b><span class="tiny muted">Profil</span></span></button>
+      <button class="nav-item" style="width:100%;border:0;background:transparent" onclick="routeTo('login')">${ic('logout')}<span>Keluar</span></button>
+     </div>
+   </aside>
+   <div class="app-main">
+     <header class="topbar">
+       <div class="topbar-left">
+        <button class="icon-btn mobile-menu" onclick="$('#sidebar').classList.toggle('open')" aria-label="Buka menu">${ic('menu')}</button>
+        <span class="topbar-title">${title}</span>
+       </div>
+       <div class="topbar-right">
+        ${badge('Online','green')}
+        <span class="small muted">Sinkron 4 detik lalu</span>
+        <button class="icon-btn" onclick="toggleNotifications()" aria-label="Notifikasi">${ic('bell')}</button>
+        <button class="icon-btn" onclick="routeTo('profile')" aria-label="Profil">${ic('user')}</button>
+       </div>
+     </header>
+     ${notificationDropdown()}
+     <main class="content">${content}</main>
+   </div>
+   <nav class="mobile-bottom">
+     ${[['dashboard','Dashboard','dashboard'],['history','Riwayat','history'],['devices','Perangkat','cpu'],['settings','Pengaturan','settings']].map(n=>`<button class="${active===n[0]?'active':''}" onclick="routeTo('${n[0]}')">${ic(n[2])}<span>${n[1]}</span></button>`).join('')}
+   </nav>
+ </div>`;
+}
+function toggleNotifications(){state.notif=!state.notif;render()}
+function notificationDropdown(){
+ if(!state.notif)return '';
+ return `<div class="notification-panel">
+   <div class="notification-head"><b>Notifikasi</b><button class="btn btn-ghost btn-sm" onclick="state.notif=false;render()">Tutup</button></div>
+   ${[
+    ['wifi','Device reconnected','ESP32-CAM 01 kembali terhubung.','4 dtk lalu','unread'],
+    ['alert','Gas threshold exceeded','Nilai gas mencapai 568.','1 jam lalu','unread'],
+    ['scan','Detection completed','Kondisi terdeteksi: Ripe — 93.8%.','1 jam lalu',''],
+    ['alert','AI inference failed','Analisis gambar gagal dan dapat dijalankan ulang.','Kemarin','']
+   ].map(x=>`<div class="notice ${x[4]}"><div class="notice-icon">${ic(x[0])}</div><div><b class="small">${x[1]}</b><div class="tiny muted">${x[2]}</div><div class="tiny muted" style="margin-top:3px">${x[3]}</div></div></div>`).join('')}
+ </div>`;
+}
+
+function pageHead(title,sub,right=''){return `<div class="page-head"><div><h1 class="h1">${title}</h1><div class="page-sub">${sub}</div></div>${right}</div>`}
+
+function sensorCard(iconName,label,value,meta,extra=''){
+ return `<div class="card sensor-card"><div class="sensor-top"><span class="kicker">${label}</span>${ic(iconName)}</div><div class="sensor-value">${value}</div><div class="sensor-meta">${meta}</div>${extra}</div>`
+}
+function dashboardPage(){
+ const right=`<div class="device-strip"><select class="select" style="width:170px"><option>ESP32-CAM 01</option></select>${badge('Online','green')}<span class="small muted">Diperbarui 4 detik lalu</span></div>`;
+ return appShell(`
+   ${pageHead('Dashboard','Monitoring kondisi penyimpanan dan tingkat kematangan pisang.',right)}
+   <section class="grid sensor-grid">
+    ${sensorCard('thermometer','SUHU','27.8 <span style="font-size:16px;font-weight:600">°C</span>','Normal','<div class="tiny muted" style="margin-top:8px">+0.4°C dari 1 jam lalu</div>')}
+    ${sensorCard('droplets','KELEMBAPAN','72.4<span style="font-size:16px;font-weight:600">%</span>','Stabil')}
+    ${sensorCard('wind','GAS / VOC','384','ADC · Di bawah threshold','<div class="tiny muted" style="margin-top:8px">Threshold 550</div>')}
+    ${sensorCard('wifi','STATUS PERANGKAT','Online','RSSI -61 dBm','<div class="tiny muted" style="margin-top:8px">Uptime 2j 17m</div>')}
+   </section>
+   <section class="dashboard-grid">
+    <div class="stack stack-14">
+      ${sensorChart()}
+      ${checkPanel()}
+    </div>
+    <div class="stack stack-14">
+      ${bananaCondition()}
+      ${activityPanel()}
+    </div>
+   </section>
+ `,'Dashboard');
+}
+function sensorChart(){
+ return `<div class="card panel">
+   <div class="panel-head"><div><h2 class="h3">Monitoring Sensor</h2><div class="tiny muted">Telemetry 5 detik · ESP32-CAM 01</div></div>
+    <div class="segmented">${['1 Jam','6 Jam','24 Jam','7 Hari'].map((x,i)=>`<button class="seg ${i===0?'active':''}" onclick="this.parentElement.querySelectorAll('.seg').forEach(x=>x.classList.remove('active'));this.classList.add('active')">${x}</button>`).join('')}</div>
+   </div>
+   <div class="chart-wrap" id="chartArea" onmousemove="chartMove(event)" onmouseleave="$('#chartTooltip').style.display='none'">
+    <svg viewBox="0 0 760 300" preserveAspectRatio="none" role="img" aria-label="Grafik suhu, kelembapan, dan gas">
+      <g class="chart-grid">${[40,90,140,190,240].map(y=>`<line x1="45" x2="745" y1="${y}" y2="${y}"/>`).join('')}</g>
+      <g>${[['00:00',55],['00:15',220],['00:30',385],['00:45',550],['01:00',710]].map(x=>`<text x="${x[1]}" y="285" class="chart-label">${x[0]}</text>`).join('')}</g>
+      <path id="lineTemp" class="chart-path" stroke="#a67b15" d="M45 182 C90 172 120 158 165 168 S250 150 300 156 S390 175 440 160 S530 145 590 151 S680 162 745 148"/>
+      <path id="lineHum" class="chart-path" stroke="#50745b" d="M45 110 C100 108 150 115 195 105 S280 120 335 112 S420 99 470 106 S565 116 620 108 S690 101 745 104"/>
+      <path id="lineGas" class="chart-path" stroke="#5c7592" d="M45 220 C100 215 130 228 180 217 S260 205 320 214 S410 196 470 204 S550 189 610 196 S690 178 745 186"/>
+      <line id="chartCursor" x1="0" x2="0" y1="28" y2="250" stroke="#8d928d" stroke-dasharray="3 4" style="display:none"/>
+    </svg>
+    <div class="chart-tooltip" id="chartTooltip"></div>
+   </div>
+   <div class="chart-legend">
+    <label class="legend-item" style="color:#a67b15"><input type="checkbox" checked onchange="toggleLine('lineTemp',this.checked)"><span class="legend-swatch"></span>Suhu</label>
+    <label class="legend-item" style="color:#50745b"><input type="checkbox" checked onchange="toggleLine('lineHum',this.checked)"><span class="legend-swatch"></span>Kelembapan</label>
+    <label class="legend-item" style="color:#5c7592"><input type="checkbox" checked onchange="toggleLine('lineGas',this.checked)"><span class="legend-swatch"></span>Gas</label>
+   </div>
+ </div>`;
+}
+function toggleLine(id,on){document.getElementById(id).style.display=on?'':'none'}
+function chartMove(e){
+ const area=$('#chartArea'), tip=$('#chartTooltip'), cursor=$('#chartCursor'); if(!area||!tip)return;
+ const r=area.getBoundingClientRect(), x=Math.max(0,Math.min(r.width,e.clientX-r.left)), p=x/r.width;
+ const min=Math.floor(p*60), sec=Math.floor((p*600)%60);
+ const temp=(27.3+Math.sin(p*6)*.5+p*.4).toFixed(1), hum=(72.1+Math.cos(p*5)*.5).toFixed(1), gas=Math.round(350+p*55+Math.sin(p*10)*18);
+ tip.style.display='block'; tip.style.left=Math.min(x+10,r.width-165)+'px'; tip.style.top='14px';
+ tip.innerHTML=`<b>14:${String(min).padStart(2,'0')}:${String(sec).padStart(2,'0')}</b><br>Suhu: ${temp}°C<br>Kelembapan: ${hum}%<br>Gas: ${gas}`;
+ const vbX=45+p*700; cursor.setAttribute('x1',vbX);cursor.setAttribute('x2',vbX);cursor.style.display='';
+}
+function bananaCondition(){
+ return `<div class="card panel"><div class="panel-head"><div><h2 class="h3">Kondisi Pisang</h2><div class="tiny muted">Hasil pemeriksaan terbaru</div></div>${badge('Ripe','green',false)}</div>
+  <div class="condition">
+   <div class="camera-frame">${bananaArt('photo','camera-svg')}<span class="camera-overlay">Terakhir diperiksa 2 menit lalu</span></div>
+   <div class="stack stack-12">
+    <div><div class="kicker">Kondisi</div><div class="condition-big">Matang</div><div class="small muted">Confidence 94.2%</div></div>
+    <div class="data-list">
+     <div class="data-row"><span>Detected</span><b>4 buah</b></div>
+     <div class="data-row"><span>Trigger</span><b>Manual</b></div>
+     <div class="data-row"><span>Gas</span><b>423</b></div>
+     <div class="data-row"><span>Suhu</span><b>27.6°C</b></div>
+     <div class="data-row"><span>Kelembapan</span><b>72%</b></div>
+    </div>
+    <button class="btn btn-secondary" onclick="routeTo('detail')">Lihat Detail</button>
+   </div>
+  </div>
+ </div>`;
+}
+function checkPanel(){
+ const steps=['','Mengirim permintaan…','Menunggu ESP32-CAM…','Gambar diterima','Menganalisis gambar…','Analisis selesai'];
+ const step=state.captureStep;
+ return `<div class="card panel"><div class="panel-head"><div><h2 class="h3">Periksa Kondisi Pisang</h2><div class="tiny muted">Pilih sumber gambar untuk menjalankan YOLO.</div></div></div>
+  <div class="action-methods">
+   <div class="method">
+    <div class="method-icon">${ic('camera')}</div>
+    <h3 class="h3">Ambil Gambar dari ESP32-CAM</h3><p class="small muted">Minta perangkat mengambil gambar terbaru dan menjalankan analisis YOLO.</p>
+    ${step?`<div class="stack stack-8"><div class="small"><b>${steps[step]}</b></div><div class="progress"><span style="width:${step*20}%"></span></div>${step===5?`<div class="alert green">${ic('check')}<div>Ripe · 94.2% · 4 buah</div></div>`:''}</div>`:''}
+    <button class="btn btn-primary" style="margin-top:12px" onclick="startCapture()" ${step&&step<5?'disabled':''}>${step===5?'Periksa Lagi':'Request Capture'}</button>
+    <div class="row gap-8 wrap" style="margin-top:8px"><button class="btn btn-ghost btn-sm" onclick="showModal('Perangkat Offline','Request capture tidak tersedia sampai perangkat terhubung kembali.','Tutup')">Simulasi offline</button><button class="btn btn-ghost btn-sm" onclick="showModal('AI Service Error','Layanan inference tidak tersedia. Gambar tetap tersimpan dan dapat dianalisis ulang.','Tutup')">Simulasi AI error</button></div>
+   </div>
+   <div class="method">
+    <div class="method-icon">${ic('upload')}</div>
+    <h3 class="h3">Upload Gambar</h3>
+    <div class="dropzone" id="dropzone">
+      <div>${ic('upload','icon icon-lg')}<div style="margin-top:8px">Tarik gambar ke sini atau pilih file</div><div class="tiny muted">JPG, JPEG, PNG, WEBP · maksimum 10 MB</div><label class="btn btn-secondary btn-sm" style="margin-top:10px">Pilih Gambar<input id="fileInput" type="file" accept="image/jpeg,image/png,image/webp" style="display:none" onchange="handleFile(this.files[0])"></label></div>
+    </div>
+    <div id="filePreview" class="${state.upload?'':'hidden'}" style="margin-top:12px">${state.upload?uploadPreviewHtml():''}</div>
+   </div>
+  </div>
+ </div>`;
+}
+function startCapture(){
+ state.captureStep=1; render();
+ let s=1;
+ const id=setInterval(()=>{s++;state.captureStep=s;render(); if(s>=5)clearInterval(id)},700);
+}
+function handleFile(f){
+ if(!f)return;
+ if(f.size>10*1024*1024){showModal('Upload Gagal','Ukuran file melebihi 10 MB.','Tutup');return}
+ const reader=new FileReader();
+ reader.onload=e=>{state.upload={name:f.name,size:(f.size/1024/1024).toFixed(2)+' MB',url:e.target.result,progress:0};render()};
+ reader.readAsDataURL(f);
+}
+function uploadPreviewHtml(){
+ const u=state.upload;
+ return `<div class="card-flat" style="padding:10px"><div class="row gap-10"><img src="${u.url}" style="width:76px;height:60px;object-fit:cover;border-radius:7px;border:1px solid var(--line)" alt="Preview upload"><div style="min-width:0"><b class="small" style="word-break:break-all">${u.name}</b><div class="tiny muted">${u.size}</div></div></div>
+ <div class="row gap-8" style="margin-top:10px"><button class="btn btn-primary btn-sm" onclick="analyzeUpload()">Jalankan Analisis</button><button class="btn btn-secondary btn-sm" onclick="state.upload=null;render()">Ganti</button></div>
+ ${u.progress?`<div style="margin-top:10px"><div class="progress"><span style="width:${u.progress}%"></span></div><div class="tiny muted" style="margin-top:5px">${u.progress<100?'Menganalisis gambar…':'Analisis selesai · Ripe 94.2%'}</div></div>`:''}
+ </div>`;
+}
+function analyzeUpload(){
+ state.upload.progress=12;render();
+ let p=12;const id=setInterval(()=>{p=Math.min(100,p+22);state.upload.progress=p;render();if(p>=100)clearInterval(id)},420);
+}
+function activityPanel(){
+ return `<div class="card panel"><div class="panel-head"><div><h2 class="h3">Aktivitas Terbaru</h2><div class="tiny muted">Event perangkat dan inference</div></div></div>
+  <div class="timeline">
+   ${[
+    ['14:32','Gas melewati threshold','Nilai gas mencapai 568.'],
+    ['14:32','Automatic capture','ESP32-CAM mengambil gambar.'],
+    ['14:33','Detection complete','Kondisi terdeteksi: Ripe — 93.8%.'],
+    ['13:48','Configuration updated','Gas threshold diubah menjadi 550.']
+   ].map(x=>`<div class="event"><div class="event-time">${x[0]}</div><div class="event-track"><div class="event-dot"></div></div><div><div class="event-title">${x[1]}</div><div class="event-desc">${x[2]}</div></div></div>`).join('')}
+  </div>
+ </div>`;
+}
+
+const rows=[
+ ['07 Okt 2026<br>14:32:08','Gas Threshold','Overripe','92.4%','623','29.1°C','73%','Completed'],
+ ['07 Okt 2026<br>13:44:51','Manual','Ripe','94.2%','423','27.6°C','72%','Completed'],
+ ['07 Okt 2026<br>11:20:16','Upload','Fresh Ripe','91.6%','371','27.1°C','71%','Completed'],
+ ['06 Okt 2026<br>18:03:40','Gas Threshold','Ripe','93.8%','568','28.3°C','74%','Completed'],
+ ['06 Okt 2026<br>13:19:08','Test','Fresh Unripe','89.2%','314','26.9°C','70%','Completed']
+];
+function historyPage(){
+ const controls=`<div class="toolbar">
+  <div class="search">${ic('search')}<input class="input" placeholder="Cari waktu atau kondisi…"></div>
+  <input class="input" type="date" value="2026-10-07" style="max-width:155px">
+  <select class="select" style="max-width:160px"><option>Semua kondisi</option><option>Unripe</option><option>Fresh Unripe</option><option>Fresh Ripe</option><option>Ripe</option><option>Overripe</option><option>Rotten</option><option>Unknown</option></select>
+  <select class="select" style="max-width:155px"><option>Semua trigger</option><option>Manual</option><option>Gas Threshold</option><option>Upload</option><option>Test</option></select>
+ </div>`;
+ const table=`<div class="card table-card"><div class="table-scroll"><table><thead><tr>${['Thumbnail','Waktu','Trigger','Kondisi','Confidence','Gas','Suhu','Kelembapan','Status','Action'].map(x=>`<th>${x}</th>`).join('')}</tr></thead>
+ <tbody>${rows.map(r=>`<tr><td><div class="thumb">${bananaArt('thumb')}</div></td>${r.map((x,i)=>`<td>${i===2?badge(x,x==='Overripe'?'amber':'green',false):i===7?badge(x,'green',false):x}</td>`).join('')}<td><button class="btn btn-secondary btn-sm" onclick="routeTo('detail')">Detail</button></td></tr>`).join('')}</tbody></table></div>
+ <div class="mobile-records">${rows.map(r=>`<div class="mobile-record"><div class="row between gap-12"><div class="row gap-10"><div class="thumb">${bananaArt('thumb')}</div><div><b>${r[2]}</b><div class="tiny muted">${r[0].replace('<br>',' · ')}</div><div class="tiny muted">${r[1]} · ${r[3]}</div></div></div><button class="btn btn-secondary btn-sm" onclick="routeTo('detail')">Detail</button></div><div class="row wrap gap-8" style="margin-top:10px">${badge('Gas '+r[4],'gray',false)}${badge(r[5],'gray',false)}${badge(r[6],'gray',false)}</div></div>`).join('')}</div>
+ <div class="pagination"><span class="small muted">Menampilkan 1–5 dari 24 deteksi</span><div class="row gap-6"><button class="btn btn-secondary btn-sm">Sebelumnya</button><button class="btn btn-secondary btn-sm">Berikutnya</button></div></div></div>`;
+ return appShell(pageHead('Riwayat Deteksi','Riwayat pemeriksaan visual dan kondisi sensor saat gambar diambil.')+controls+table,'Riwayat Deteksi');
+}
+function detailPage(){
+ return appShell(`
+  ${pageHead('Detail Deteksi','07 Oktober 2026, 14:32:08',`<div class="row gap-8 wrap"><button class="btn btn-secondary">${ic('refresh')}Jalankan Ulang Analisis</button><button class="btn btn-secondary">${ic('download')}Unduh Gambar</button><button class="btn btn-danger-ghost" onclick="showModal('Hapus Deteksi','Deteksi ini akan dihapus dari histori. Tindakan ini tidak dapat dibatalkan.','Hapus','danger')">${ic('trash')}Delete</button></div>`)}
+  <div class="detail-grid">
+   <div class="card panel">
+    <div class="tabbar"><button class="tab ${state.detailTab==='original'?'active':''}" onclick="state.detailTab='original';render()">Original</button><button class="tab ${state.detailTab==='yolo'?'active':''}" onclick="state.detailTab='yolo';render()">Deteksi YOLO</button></div>
+    <div class="camera-frame" style="width:100%;max-width:none">${state.detailTab==='original'?`${bananaArt('photo','camera-svg')}`:`${bananaArt('yolo','camera-svg')}`}</div>
+   </div>
+   <div class="stack stack-14">
+    <div class="card panel"><div class="kicker">Kondisi Dominan</div><div class="condition-big" style="margin-top:5px">Overripe</div><div class="small muted">Confidence 92.4% · 4 buah · Trigger Gas Threshold</div>
+      <div class="kv-grid" style="margin-top:14px"><div class="kv"><label>Suhu</label><strong>29.1°C</strong></div><div class="kv"><label>Kelembapan</label><strong>73%</strong></div><div class="kv"><label>Gas</label><strong>623</strong></div></div>
+    </div>
+    <div class="card table-card"><div style="padding:14px 14px 0"><h3 class="h3">Objek Terdeteksi</h3></div><div class="table-scroll" style="display:block"><table style="min-width:0"><thead><tr><th>Object</th><th>Class</th><th>Confidence</th></tr></thead><tbody>
+      ${[['#1','Overripe','94.2%'],['#2','Overripe','92.8%'],['#3','Overripe','91.7%'],['#4','Ripe','87.1%']].map(x=>`<tr><td>${x[0]}</td><td>${x[1]}</td><td>${x[2]}</td></tr>`).join('')}
+    </tbody></table></div></div>
+   </div>
+  </div>
+ `,'Detail Deteksi');
+}
+
+function devicesPage(){
+ return appShell(`
+  ${pageHead('Perangkat','Kelola perangkat IoT yang terhubung ke BananaSense.')}
+  <div class="card panel">
+   <div class="row between wrap gap-16">
+    <div class="row gap-12"><div class="method-icon" style="margin:0">${ic('cpu','icon icon-lg')}</div><div><h2 class="h3">ESP32-CAM 01</h2><div class="small muted">banana-device-01 · 192.168.1.xx</div></div></div>
+    <div class="row gap-8">${badge('Online','green')}<button class="btn btn-secondary" onclick="routeTo('device')">Kelola Perangkat</button></div>
+   </div>
+   <div class="divider" style="margin:16px 0"></div>
+   <div class="kv-grid"><div class="kv"><label>Wi-Fi RSSI</label><strong>-61 dBm</strong></div><div class="kv"><label>Firmware</label><strong>v1.0.0</strong></div><div class="kv"><label>Last Seen</label><strong>4 detik lalu</strong></div></div>
+  </div>
+  <div class="card panel" style="margin-top:14px">
+   <div class="panel-head"><h2 class="h3">System Health</h2></div>
+   <div class="system-health">
+    ${[['wifi','MQTT','Connected'],['camera','Camera','Ready'],['activity','Sensors','Ready'],['scan','AI Service','Online']].map(x=>`<div class="health"><div class="row between"><span class="label-sm">${x[1]}</span>${ic(x[0])}</div>${badge(x[2],'green')}</div>`).join('')}
+   </div>
+  </div>
+ `,'Perangkat');
+}
+
+const deviceTabs=[['general','Umum'],['sensor','Sensor & Threshold'],['camera','Kamera'],['network','Jaringan'],['mqtt','MQTT'],['system','Sistem']];
+function devicePage(){
+ return appShell(`
+  ${pageHead('ESP32-CAM 01','banana-device-01',badge('Online','green'))}
+  <div class="settings-layout">
+   <div class="settings-tabs">${deviceTabs.map(t=>`<button class="settings-tab ${state.deviceTab===t[0]?'active':''}" onclick="state.deviceTab='${t[0]}';render()">${t[1]}</button>`).join('')}</div>
+   <div>${deviceTabContent()}</div>
+  </div>
+ `,'Perangkat');
+}
+function field(label,value,type='text',help='',attrs=''){return `<div><label class="label">${label}</label><input class="input" type="${type}" value="${value}" ${attrs}>${help?`<div class="help">${help}</div>`:''}</div>`}
+function deviceTabContent(){
+ if(state.deviceTab==='general')return `<div class="card form-section stack stack-16"><div><h2 class="h3">Umum</h2><div class="small muted">Identitas dan informasi dasar perangkat.</div></div><div class="form-grid">${field('Nama Perangkat','ESP32-CAM 01')}${field('Device ID','banana-device-01')}</div><div class="kv-grid"><div class="kv"><label>Firmware Version</label><strong>v1.0.0</strong></div><div class="kv"><label>MAC Address</label><strong>••:••:••:••:A1:B2</strong></div><div class="kv"><label>IP Address</label><strong>192.168.1.xx</strong></div><div class="kv"><label>Last Seen</label><strong>4 detik lalu</strong></div><div class="kv"><label>Uptime</label><strong>2j 17m</strong></div></div><div class="row gap-8 wrap"><button class="btn btn-primary">Simpan Perubahan</button><button class="btn btn-secondary" onclick="showModal('Restart ESP32-CAM','Perangkat akan offline selama proses restart. Telemetry akan kembali setelah boot selesai.','Restart')">Restart Perangkat</button></div></div>`;
+ if(state.deviceTab==='sensor')return `<div class="stack stack-14">
+  <div class="card form-section stack stack-16"><div><h2 class="h3">Gas / VOC</h2><div class="small muted">Capture otomatis dijalankan apabila nilai gas berada di atas threshold selama durasi yang ditentukan.</div></div>
+   <div class="form-grid">${field('Gas Threshold','550','number')}${field('Reset Threshold / Hysteresis','500','number')}${field('Trigger Duration','10','number','detik')}${field('Capture Cooldown','600','number','detik')}${field('Telemetry Interval','5','number','detik')}</div>
+   <div><div class="label">Visual Threshold</div><div class="threshold-diagram"><div class="threshold-zone normal">Normal &lt; 500</div><div class="threshold-zone warning">Warning 500–549</div><div class="threshold-zone trigger">Trigger ≥ 550</div></div></div>
+  </div>
+  <div class="grid grid-2 gap-14">
+   <div class="card form-section"><h3 class="h3">Temperature</h3><div class="form-grid" style="margin-top:14px">${field('Lower Warning','20','number')}${field('Upper Warning','30','number')}</div></div>
+   <div class="card form-section"><h3 class="h3">Humidity</h3><div class="form-grid" style="margin-top:14px">${field('Lower Warning','60','number')}${field('Upper Warning','80','number')}</div></div>
+  </div>
+  <div class="row gap-8"><button class="btn btn-primary">Simpan Konfigurasi</button><button class="btn btn-secondary">Kembalikan Default</button></div>
+ </div>`;
+ if(state.deviceTab==='camera')return `<div class="card form-section stack stack-16"><div class="row between"><div><h2 class="h3">Kamera</h2><div class="small muted">Konfigurasi capture ESP32-CAM.</div></div>${badge('Ready','green')}</div>
+  <div class="form-grid"><div><label class="label">Resolution</label><select class="select"><option>640×480</option><option>320×240</option><option>800×600</option></select></div><div><label class="label">JPEG Quality</label><input type="range" min="10" max="63" value="18" style="width:100%"><div class="help">18 · kualitas tinggi, ukuran masih efisien.</div></div></div>
+  <div><label class="label">Frame orientation</label><div class="row gap-8 wrap"><button class="btn btn-secondary btn-sm">Normal</button><button class="btn btn-secondary btn-sm">Flip Vertical</button><button class="btn btn-secondary btn-sm">Mirror Horizontal</button></div></div>
+  <div class="preview-camera">${bananaArt('photo','camera-svg')}</div><button class="btn btn-primary" style="width:max-content">Test Capture</button></div>`;
+ if(state.deviceTab==='network')return `<div class="card form-section stack stack-16"><div class="row between"><div><h2 class="h3">Wi-Fi</h2><div class="small muted">Konfigurasi koneksi jaringan perangkat.</div></div>${badge('Connected','green')}</div>
+  <div class="kv-grid"><div class="kv"><label>SSID</label><strong>Lab-IoT</strong></div><div class="kv"><label>RSSI</label><strong>-61 dBm</strong></div><div class="kv"><label>Status</label><strong>Connected</strong></div></div>
+  <div class="form-grid">${field('SSID','Lab-IoT')}${field('Password','••••••••••••','password')}</div><div class="alert amber">${ic('alert')}<div>Perangkat mungkin terputus sementara setelah konfigurasi jaringan diperbarui.</div></div><div class="row gap-8"><button class="btn btn-primary">Simpan Wi-Fi</button><button class="btn btn-secondary">Uji Koneksi</button></div></div>`;
+ if(state.deviceTab==='mqtt')return `<div class="card form-section stack stack-16"><div class="row between"><div><h2 class="h3">MQTT / HiveMQ</h2><div class="small muted">Kredensial disembunyikan dari UI.</div></div>${badge('Connected','green')}</div>
+  <div class="form-grid">${field('Broker Host','mqtt.example.internal')}${field('Port','8883','number')}${field('Username','device-client')}${field('Password','••••••••••••','password')}<div><label class="label">TLS</label><label class="switch"><input type="checkbox" checked><span></span></label></div>${field('Client ID','banana-device-01')}</div>${field('Base Topic','banana/device01')}
+  <div class="card-flat" style="padding:12px"><div class="kicker">Topic Preview</div><div class="mono tiny" style="margin-top:8px;line-height:1.8">banana/device01/telemetry<br>banana/device01/status<br>banana/device01/command<br>banana/device01/config<br>banana/device01/event</div></div>
+  <div class="row gap-8"><button class="btn btn-secondary">Test Connection</button><button class="btn btn-primary">Simpan MQTT</button></div></div>`;
+ return `<div class="stack stack-14"><div class="card form-section stack stack-16"><div><h2 class="h3">System Information</h2><div class="small muted">Status runtime perangkat.</div></div><div class="kv-grid"><div class="kv"><label>Firmware</label><strong>v1.0.0</strong></div><div class="kv"><label>Uptime</label><strong>2j 17m</strong></div><div class="kv"><label>Free Heap</label><strong>142 KB</strong></div><div class="kv"><label>Wi-Fi RSSI</label><strong>-61 dBm</strong></div><div class="kv"><label>Last Restart</label><strong>Hari ini, 12:04</strong></div><div class="kv"><label>Last MQTT Connection</label><strong>4 detik lalu</strong></div><div class="kv"><label>Last Capture</label><strong>2 menit lalu</strong></div></div><div class="row gap-8 wrap"><button class="btn btn-secondary" onclick="showModal('Restart ESP32-CAM','Perangkat akan offline sementara.','Restart')">Restart ESP32-CAM</button><button class="btn btn-secondary">Reset Konfigurasi</button></div></div>
+ <div class="danger-zone"><h3 class="h3" style="color:var(--red)">Factory Reset</h3><p class="small muted">Menghapus seluruh konfigurasi perangkat. Anda harus mengetik <b>RESET</b> untuk melanjutkan.</p><button class="btn btn-danger-ghost" onclick="factoryResetModal()">Factory Reset</button></div></div>`;
+}
+
+function settingsPage(){
+ return appShell(`${pageHead('Pengaturan','Konfigurasi aplikasi, inference, data, dan notifikasi.')}
+ <div class="stack stack-14">
+  <div class="card form-section"><h2 class="h3">Application</h2><div class="form-grid" style="margin-top:14px">${field('Nama aplikasi','BananaSense')}<div><label class="label">Zona waktu</label><select class="select"><option>Asia/Jakarta</option></select></div><div><label class="label">Format tanggal</label><select class="select"><option>DD MMM YYYY, HH:mm</option></select></div><div><label class="label">Storage retention</label><select class="select"><option>90 hari</option><option>30 hari</option><option>Custom</option></select></div></div></div>
+  <div class="card form-section stack stack-16"><div class="row between"><div><h2 class="h3">AI Inference</h2><div class="small muted">Service internal untuk klasifikasi kematangan.</div></div>${badge('Online','green')}</div><div class="form-grid">${field('Internal URL','127.0.0.1:8100','text','Alamat internal, tidak diekspos ke publik.','readonly')}${field('Model','banana-ripeness','text','','readonly')}<div><label class="label">Confidence Threshold</label><input type="range" min="0" max="1" step=".01" value=".45" style="width:100%"><div class="help">0.45</div></div></div><button class="btn btn-secondary" style="width:max-content">Test AI Service</button></div>
+  <div class="card form-section"><h2 class="h3">Data</h2><div class="form-grid" style="margin-top:14px"><div><label class="label">Sensor retention</label><select class="select"><option>90 days</option><option>30 days</option><option>Custom</option></select></div><div><label class="label">Detection images</label><select class="select"><option>90 days</option><option>Keep indefinitely</option></select></div></div></div>
+  <div class="card form-section"><h2 class="h3">Notifications</h2><div class="stack stack-14" style="margin-top:14px">${[['Enable warning event',true],['Enable device offline alerts',true],['Enable detection completed notifications',false]].map(x=>`<div class="row between"><span>${x[0]}</span><label class="switch"><input type="checkbox" ${x[1]?'checked':''}><span></span></label></div>`).join('')}</div></div>
+  <button class="btn btn-primary" style="width:max-content">Simpan Pengaturan</button>
+ </div>`,'Pengaturan');
+}
+function profilePage(){
+ return appShell(`${pageHead('Profil','Kelola informasi akun dan keamanan.')}
+ <div class="stack stack-14" style="max-width:820px">
+  <div class="card form-section stack stack-16"><div><h2 class="h3">Informasi Profil</h2><div class="small muted">Perbarui nama dan email akun.</div></div><div class="form-grid">${field('Nama','Harun Al Razi')}${field('Email','harun@example.com','email')}</div><div class="alert green">${ic('check')}<div>Email telah diverifikasi.</div></div><button class="btn btn-primary" style="width:max-content">Simpan</button></div>
+  <div class="card form-section stack stack-16"><div><h2 class="h3">Ubah Password</h2><div class="small muted">Gunakan password kuat yang tidak digunakan di layanan lain.</div></div><div class="form-grid">${field('Password Saat Ini','','password')}${field('Password Baru','','password')}${field('Konfirmasi Password Baru','','password')}</div><button class="btn btn-primary" style="width:max-content">Perbarui Password</button></div>
+  <div class="danger-zone"><h3 class="h3">Hapus Akun</h3><p class="small muted">Setelah akun dihapus, seluruh akses akun akan dihentikan secara permanen.</p><button class="btn btn-danger-ghost" onclick="showModal('Hapus Akun','Masukkan password pada aplikasi produksi sebelum menghapus akun. Tindakan ini permanen.','Hapus Akun','danger')">Hapus Akun</button></div>
+ </div>`,'Profil');
+}
+function aboutPage(){
+ return appShell(`${pageHead('Tentang BananaSense','Informasi sistem dan komponen yang digunakan.')}
+ <div class="card panel"><p style="font-size:17px;margin-top:0;max-width:760px">BananaSense adalah sistem monitoring kondisi buah pisang berbasis IoT dan computer vision.</p>
+  <div class="param-grid" style="margin-top:20px">
+   ${[['cpu','ESP32-CAM','Membaca sensor dan mengambil gambar.'],['wifi','HiveMQ','Mengirim telemetry dan command secara real-time.'],['dashboard','Laravel','Mengelola API, data, dashboard, dan workflow sistem.'],['scan','Python + YOLO','Menganalisis kondisi visual buah.'],['database','PostgreSQL','Menyimpan histori sensor dan hasil deteksi.']].map(x=>`<div class="param">${ic(x[0],'icon icon-lg')}<h3 class="h3">${x[1]}</h3><p class="small muted">${x[2]}</p></div>`).join('')}
+  </div>
+ </div>
+ <div class="card panel" style="margin-top:14px"><div class="panel-head"><h2 class="h3">How it works</h2></div><div class="arch">${['Sensors + Camera','ESP32-CAM','MQTT / HTTP','Laravel','YOLO + PostgreSQL'].map((x,i)=>`${i?'<span class="arch-arrow">→</span>':''}<span class="arch-node">${x}</span>`).join('')}</div></div>
+ <div class="card panel" style="margin-top:14px"><div class="panel-head"><h2 class="h3">Versi Sistem</h2></div><div class="kv-grid"><div class="kv"><label>Application Version</label><strong>v0.1.0</strong></div><div class="kv"><label>Firmware Version</label><strong>v1.0.0</strong></div><div class="kv"><label>AI Model Version</label><strong>banana-ripeness · v1</strong></div></div></div>
+ `,'Tentang');
+}
+
+function factoryResetModal(){
+ const b=$('#modalBackdrop'); $('#modalTitle').textContent='Factory Reset'; $('#modalBody').innerHTML=`Konfigurasi perangkat akan dihapus. Ketik <b>RESET</b> untuk melanjutkan.<input id="resetConfirm" class="input" style="margin-top:12px" placeholder="Ketik RESET">`; $('#modalActions').innerHTML=`<button class="btn btn-secondary" onclick="closeModal()">Batal</button><button class="btn btn-danger" onclick="if($('#resetConfirm').value==='RESET')closeModal();else $('#resetConfirm').classList.add('invalid')">Factory Reset</button>`; b.classList.add('show')
+}
+function showModal(title,body,confirm='Lanjutkan',kind='primary'){
+ const b=$('#modalBackdrop'); $('#modalTitle').textContent=title; $('#modalBody').textContent=body; $('#modalActions').innerHTML=`<button class="btn btn-secondary" onclick="closeModal()">Batal</button><button class="btn ${kind==='danger'?'btn-danger':'btn-primary'}" onclick="closeModal()">${confirm}</button>`; b.classList.add('show')
+}
+function closeModal(){$('#modalBackdrop').classList.remove('show')}
+
+function render(){
+ const hash=location.hash.replace('#','');
+ if(hash && routes.includes(hash))state.route=hash;
+ let out='';
+ if(state.route==='landing')out=publicPage();
+ else if(['login','register','forgot','reset','verify'].includes(state.route))out=authPage(state.route);
+ else if(state.route==='dashboard')out=dashboardPage();
+ else if(state.route==='history')out=historyPage();
+ else if(state.route==='detail')out=detailPage();
+ else if(state.route==='devices')out=devicesPage();
+ else if(state.route==='device')out=devicePage();
+ else if(state.route==='settings')out=settingsPage();
+ else if(state.route==='profile')out=profilePage();
+ else if(state.route==='about')out=aboutPage();
+ document.getElementById('app').innerHTML=out;
+}
+window.addEventListener('hashchange',()=>{const r=location.hash.replace('#','');if(routes.includes(r)){state.route=r;render()}});
+render();
+</script>
+</body></html>
